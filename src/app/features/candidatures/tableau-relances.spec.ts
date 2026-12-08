@@ -29,7 +29,28 @@ describe('TableauRelances', () => {
     };
   });
 
-  it.todo('6.1 affiche une carte par candidature et le compteur du jour');
-  it.todo('6.2 relance avec la date fournie par le provider');
-  it.todo('6.3 (bonus) signale une relance déjà enregistrée');
+  it('6.1 affiche une carte par candidature et le compteur du jour', async () => {
+    const { element } = await creerTableau();
+    expect(element.querySelectorAll('app-carte-candidature').length).toBe(5);
+    expect(element.querySelector('.compteur')?.textContent).toBe('2 relances à faire aujourd\'hui');
+  });
+
+  it('6.2 relance avec la date fournie par le provider', async () => {
+    const { element } = await creerTableau();
+    const premierBouton = element.querySelector('button') as HTMLButtonElement;
+
+    premierBouton.click();
+
+    expect(service.relancer).toHaveBeenCalledWith(12, '2026-12-09');
+  });
+
+  it('6.3 (bonus) signale une relance déjà enregistrée', async () => {
+    service.relancer.mockReturnValue(throwError(() => new DejaRelancee(12)));
+    const { fixture, element } = await creerTableau();
+
+    (element.querySelector('button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('.message')?.textContent).toBe('Relance déjà enregistrée aujourd\'hui');
+  });
 });
